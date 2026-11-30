@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة عالم شبكات المجسمات الافتراضي</title>
+    <style>
+        :root {
+            --turquoise: #1ea896;
+            --sky-blue: #4ea8de;
+            --pink: #f72585;
+            --lilac: #7209b7;
+            --warm-yellow: #ffb703;
+            --light-bg: #f4f7f6;
+            --dark-text: #2b2d42;
+            --card-bg: #ffffff;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--lilac), var(--turquoise));
+            color: white;
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        h1 { margin: 0 0 0.5rem 0; font-size: 1.9rem; }
+        p { margin: 0; font-size: 1.05rem; }
+
+        .container {
+            max-width: 1050px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* شريط التحكم والمجموعات */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1rem 1.2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-right: 6px solid var(--turquoise);
+        }
+
+        .timer-box {
+            background: linear-gradient(135deg, var(--pink), var(--lilac));
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .timer-btn {
+            background: rgba(255, 255, 255, 0.25);
+            border: none;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .timer-btn:hover { background: rgba(255, 255, 255, 0.4); }
+
+        .score-board {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .score-title {
+            font-weight: bold;
+            color: var(--lilac);
+            width: 100%;
+            margin-bottom: 0.2rem;
+            font-size: 0.95rem;
+        }
+
+        .group-score {
+            background: var(--light-bg);
+            border: 1px solid #e0e0e0;
+            padding: 0.4rem 0.6rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .group-score input {
+            width: 45px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 0.2rem;
+            font-weight: bold;
+            color: var(--lilac);
+        }
+
+        /* التبويبات ومؤشر التقدم */
+        .progress-bar-container {
+            width: 100%;
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 1.2rem;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 33%;
+            background: linear-gradient(90deg, var(--turquoise), var(--sky-blue));
+            transition: width 0.4s ease;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 0.85rem 1.4rem;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #495057;
+            transition: 0.3s;
+            white-space: nowrap;
+            flex: 1;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background: var(--sky-blue);
+            color: white;
+            box-shadow: 0 -3px 8px rgba(0,0,0,0.08);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 1.8rem;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        }
+
+        .tab-content.active { display: block; }
+
+        /* البطاقات والشبكات */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.2rem;
+        }
+
+        .card {
+            border: 2px solid #edf2f7;
+            border-radius: var(--border-radius);
+            padding: 1.2rem;
+            text-align: center;
+            background: #fff;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            border-color: var(--turquoise);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+        }
+
+        .card.correct-card { border-top: 5px solid var(--turquoise); }
+        .card.incorrect-card { border-top: 5px solid var(--pink); }
+
+        .svg-container {
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fdfdfd;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            border: 1px dashed #e2e8f0;
+            padding: 0.5rem;
+        }
+
+        /* الأزرار والتصحيح */
+        .btn {
+            background: var(--turquoise);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-top: 0.6rem;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .btn-pink { background: var(--pink); }
+        .btn-yellow { background: var(--warm-yellow); color: var(--dark-text); }
+        .btn-lilac { background: var(--lilac); }
+
+        .feedback {
+            margin-top: 0.8rem;
+            font-weight: bold;
+            padding: 0.7rem;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .feedback.correct { background: #d4edda; color: #155724; display: block; border: 1px solid #c3e6cb; }
+        .feedback.incorrect { background: #f8d7da; color: #721c24; display: block; border: 1px solid #f5c6cb; }
+
+        /* الأسئلة والاختبار النهائي */
+        .question-box {
+            background: #f8f9fa;
+            border-right: 5px solid var(--sky-blue);
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0.8rem 0 0 0;
+        }
+
+        .options-list li {
+            margin-bottom: 0.6rem;
+            background: white;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            transition: 0.2s;
+        }
+
+        .options-list li:hover { background: #eef7fc; border-color: var(--sky-blue); }
+
+        label { cursor: pointer; display: flex; align-items: center; gap: 0.5rem; width: 100%; font-weight: 500; }
+
+        input[type="number"], input[type="text"] {
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        /* دليل المعلمة المخفي والطباعة */
+        .teacher-guide {
+            display: none;
+            background: #fff9e6;
+            border: 2px dashed var(--warm-yellow);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-radius: var(--border-radius);
+            line-height: 1.6;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            .teacher-guide { display: block !important; }
+            body { background: white; color: black; }
+            .tab-content { display: block !important; box-shadow: none; border: 1px solid #ccc; margin-bottom: 2rem; page-break-inside: avoid; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚀 مغامرة عالم شبكات المجسمات الافتراضي</h1>
+        <p>عزيزتي المستكشفة، انطلقي في المهمة التفاعلية وتحدي قدراتك الهندسيّة!</p>
+    </header>
+
+    <div class="container">
+        <!-- شريط التحكم والمجموعات -->
+        <div class="top-bar no-print">
+            <div class="timer-box">
+                ⏱️ المؤقت: <span id="timer-display">10:00</span>
+                <button class="timer-btn" onclick="toggleTimer()">إيقاف / تشغيل</button>
+            </div>
+            
+            <div class="score-board">
+                <div class="score-title">⭐ لوحة نقاط المجموعات الاستكشافية:</div>
+                <div class="group-score">مج 1: <input type="number" id="g1" value="0" min="0"></div>
+                <div class="group-score">مج 2: <input type="number" id="g2" value="0" min="0"></div>
+                <div class="group-score">مج 3: <input type="number" id="g3" value="0" min="0"></div>
+                <div class="group-score">مج 4: <input type="number" id="g4" value="0" min="0"></div>
+                <div class="group-score">مج 5: <input type="number" id="g5" value="0" min="0"></div>
+                <div class="group-score">مج 6: <input type="number" id="g6" value="0" min="0"></div>
+            </div>
+        </div>
+
+        <!-- شريط التقدم -->
+        <div class="progress-bar-container no-print">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- أزرار الانتقال بين المحطات -->
+        <div class="nav-tabs no-print">
+            <button class="tab-btn active" onclick="switchTab(0)">المحطة 1: مراجعة وملخص</button>
+            <button class="tab-btn" onclick="switchTab(1)">المحطة 2: التحدي الفردي</button>
+            <button class="tab-btn" onclick="switchTab(2)">المحطة 3: الاختبار الختامي</button>
+        </div>
+
+        <!-- محتوى المحطة 1: مراجعة وملخص -->
+        <div class="tab-content active" id="tab-0">
+            <h2 style="color: var(--lilac);">📍 المحطة الأولى: مراجعة وملخص شبكات المجسمات</h2>
+            <p>استكشفي المقارنات البصرية التالية بين الشبكات الصحيحة والشبكات الخاطئة للمجسمات الهندسية، واكشفي أسباب عدم إمكانية الطي الصحيح:</p>
+
+            <div class="grid-2">
+                <!-- شبكة المكعب الصحيحة -->
+                <div class="card correct-card">
+                    <div>
+                        <h3 style="color: var(--turquoise);">شبكة المكعب (صحيحة)</h3>
+                        <div class="svg-container">
+                            <svg width="140" height="140" viewBox="0 0 140 140">
+                                <rect x="55" y="10" width="30" height="30" fill="#4ea8de" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="25" y="40" width="30" height="30" fill="#4ea8de" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="55" y="40" width="30" height="30" fill="#4ea8de" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="85" y="40" width="30" height="30" fill="#4ea8de" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="55" y="70" width="30" height="30" fill="#4ea8de" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="55" y="100" width="30" height="30" fill="#4ea8de" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p><strong>المكونات:</strong> 6 أوجه مربعة متطابقة. تُطوى بسلاسة دون تداخل لتقفل المكعب تماماً.</p>
+                </div>
+
+                <!-- شبكة متوازي المستطيلات الصحيحة (معدلة ومكتملة بـ 6 أوجه) -->
+                <div class="card correct-card">
+                    <div>
+                        <h3 style="color: var(--turquoise);">شبكة متوازي المستطيلات (صحيحة ومكتملة)</h3>
+                        <div class="svg-container">
+                            <svg width="170" height="140" viewBox="0 0 170 140">
+                                <!-- قاعدة علوية -->
+                                <rect x="60" y="5" width="40" height="25" fill="#ffb703" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <!-- الأوجه الجانبية الأربعة -->
+                                <rect x="10" y="30" width="50" height="70" fill="#1ea896" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="60" y="30" width="40" height="70" fill="#ffb703" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="100" y="30" width="50" height="70" fill="#1ea896" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="150" y="30" width="15" height="70" opacity="0"/> <!-- spacer -->
+                                <rect x="10" y="30" width="140" height="70" fill="none" stroke="none"/>
+                                <!-- الوجه الجانبي الرابع متصل -->
+                                <rect x="10" y="30" width="50" height="70" fill="#1ea896" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="60" y="30" width="40" height="70" fill="#ffb703" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <rect x="100" y="30" width="50" height="70" fill="#1ea896" stroke="#ffffff" stroke-width="2" stroke-dasharray="3"/>
+                                <!-- إكمال الجوانب 4 أوجه مستطيلة -->
+                                <g transform="translate(5, 0)">
+                                    <rect x="10" y="30" width="35" height="70" fill="#1ea896" stroke="#fff" stroke-dasharray="3"/>
+                                    <rect x="45" y="30" width="40" height="70" fill="#ffb703" stroke="#fff" stroke-dasharray="3"/>
+                                    <rect x="85" y="30" width="35" height="70" fill="#1ea896" stroke="#fff" stroke-dasharray="3"/>
+                                    <rect x="120" y="30" width="40" height="70" fill="#ffb703" stroke="#fff" stroke-dasharray="3"/>
+                                    <rect x="45" y="5" width="40" height="25" fill="#7209b7" stroke="#fff" stroke-dasharray="3"/>
+                                    <rect x="45" y="100" width="40" height="25" fill="#7209b7" stroke="#fff" stroke-dasharray="3"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                    <p><strong>المكونات:</strong> 6 أوجه مستطيلة (3 أزواج متطابقة ومتقابلة). تُطوى لتكوين مجسم متوازي المستطيلات.</p>
+                </div>
+
+                <!-- شبكة المنشور السداسي الصحيحة -->
+                <div class="card correct-card">
+                    <div>
+                        <h3 style="color: var(--turquoise);">شبكة المنشور السداسي (صحيحة)</h3>
+                        <div class="svg-container">
+                            <svg width="180" height="140" viewBox="0 0 180 140">
+                                <!-- 6 مستطيلات جانبية -->
+                                <g transform="translate(15, 40)">
+                                    <rect x="0" y="0" width="23" height="55" fill="#4ea8de" stroke="#fff" stroke-dasharray="2"/>
+                                    <rect x="23" y="0" width="23" height="55" fill="#4ea8de" stroke="#fff" stroke-dasharray="2"/>
+                                    <rect x="46" y="0" width="23" height="55" fill="#4ea8de" stroke="#fff" stroke-dasharray="2"/>
+                                    <rect x="69" y="0" width="23" height="55" fill="#4ea8de" stroke="#fff" stroke-dasharray="2"/>
+                                    <rect x="92" y="0" width="23" height="55" fill="#4ea8de" stroke="#fff" stroke-dasharray="2"/>
+                                    <rect x="115" y="0" width="23" height="55" fill="#4ea8de" stroke="#fff" stroke-dasharray="2"/>
+                                    <!-- قاعدتان سداسيتان -->
+                                    <polygon points="57.5,0 46,-20 57.5,-35 69,-35 80.5,-20 69,0" fill="#ffb703" stroke="#fff"/>
+                                    <polygon points="57.5,55 46,75 57.5,90 69,90 80.5,75 69,55" fill="#ffb703" stroke="#fff"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                    <p><strong>المكونات:</strong> 8 أوجه بالتمام (قاعدتان سداسيتان متطابقتان + 6 مستطيلات جانبية).</p>
+                </div>
+
+                <!-- شبكة الهرم الخماسي الصحيحة -->
+                <div class="card correct-card">
+                    <div>
+                        <h3 style="color: var(--turquoise);">شبكة الهرم الخماسي (صحيحة)</h3>
+                        <div class="svg-container">
+                            <svg width="150" height="140" viewBox="0 0 150 140">
+                                <g transform="translate(15, 10)">
+                                    <!-- قاعدة خماسية -->
+                                    <polygon points="60,45 35,65 45,95 75,95 85,65" fill="#ffb703" stroke="#fff"/>
+                                    <!-- 5 مثلثات حول القاعدة -->
+                                    <polygon points="60,45 35,65 60,10" fill="#f72585" stroke="#fff" opacity="0.9"/>
+                                    <polygon points="35,65 45,95 5,85" fill="#f72585" stroke="#fff" opacity="0.9"/>
+                                    <polygon points="45,95 75,95 60,130" fill="#f72585" stroke="#fff" opacity="0.9"/>
+                                    <polygon points="75,95 85,65 115,85" fill="#f72585" stroke="#fff" opacity="0.9"/>
+                                    <polygon points="85,65 60,45 105,40" fill="#f72585" stroke="#fff" opacity="0.9"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                    <p><strong>المكونات:</strong> 6 أوجه (قاعدة خماسية واحدة + 5 أوجه جانبية مثلثة تلتقي في قمة واحدة).</p>
+                </div>
+
+                <!-- شبكة خاطئة 1: تداخل الأوجه -->
+                <div class="card incorrect-card">
+                    <div>
+                        <h3 style="color: var(--pink);">شبكة خاطئة (تداخل الأوجه)</h3>
+                        <div class="svg-container">
+                            <svg width="140" height="140" viewBox="0 0 140 140">
+                                <rect x="55" y="10" width="30" height="30" fill="#f72585" stroke="#fff"/>
+                                <rect x="85" y="10" width="30" height="30" fill="#f72585" stroke="#fff"/>
+                                <rect x="55" y="40" width="30" height="30" fill="#f72585" stroke="#fff"/>
+                                <rect x="85" y="40" width="30" height="30" fill="#f72585" stroke="#fff"/>
+                                <rect x="55" y="70" width="30" height="30" fill="#f72585" stroke="#fff"/>
+                                <rect x="55" y="100" width="30" height="30" fill="#f72585" stroke="#fff"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-pink" onclick="toggleReason('reason1')">🔍 اكتشفي سبب الخطأ</button>
+                        <div id="reason1" class="feedback">⚠️ <strong>سبب الخطأ: تداخل الأوجه!</strong> عند الطي ستتراكم المربعات على جانب واحد بينما يبقى الجانب الآخر مفتوحاً.</div>
+                    </div>
+                </div>
+
+                <!-- شبكة خاطئة 2: نقص الأوجه -->
+                <div class="card incorrect-card">
+                    <div>
+                        <h3 style="color: var(--pink);">شبكة خاطئة (نقص الأوجه)</h3>
+                        <div class="svg-container">
+                            <svg width="150" height="140" viewBox="0 0 150 140">
+                                <g transform="translate(15, 15)">
+                                    <polygon points="60,45 35,65 45,95 75,95 85,65" fill="#ffb703" stroke="#fff"/>
+                                    <polygon points="60,45 35,65 60,10" fill="#7209b7" stroke="#fff"/>
+                                    <polygon points="35,65 45,95 5,85" fill="#7209b7" stroke="#fff"/>
+                                    <polygon points="45,95 75,95 60,130" fill="#7209b7" stroke="#fff"/>
+                                    <polygon points="85,65 60,45 105,40" fill="#7209b7" stroke="#fff"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-pink" onclick="toggleReason('reason2')">🔍 اكتشفي سبب الخطأ</button>
+                        <div id="reason2" class="feedback">⚠️ <strong>سبب الخطأ: نقص الأوجه!</strong> القاعدة خماسية وتتطلب 5 مثلثات، لكن الشبكة بها 4 مثلثات فقط!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- محتوى المحطة 2: نشاط فردي -->
+        <div class="tab-content" id="tab-1">
+            <h2 style="color: var(--lilac);">📍 المحطة الثانية: التحدي الفردي الاستكشافي</h2>
+            <p>أجيبي عن الأسئلة التالية لاختبار مهاراتكِ الذاتية في تحليل وتتبع شبكات المجسمات:</p>
+
+            <div class="question-box">
+                <p><strong>التحدي الأول:</strong> ما عدد الحواف (الأحرف) في مجسم المنشور السداسي الناتج بعد طي شبكته بشكل صحيح؟</p>
+                <div style="display:flex; gap:0.5rem; align-items:center; margin-top:0.5rem;">
+                    <input type="number" id="q-ind-1" placeholder="أدخلي العدد">
+                    <button class="btn" onclick="checkIndividual(1, '18')">تحققي من إجابتكِ</button>
+                </div>
+                <div id="fb-ind-1" class="feedback"></div>
+            </div>
+
+            <div class="question-box">
+                <p><strong>التحدي الثاني:</strong> إذا كانت لديكِ شبكة تحتوي على قاعدة واحدة خماسية الشكل و5 أوجه مثلثة الشكل، فما هو المجسم الهندسي المغلق الذي ستحصلين عليه عند طيها؟</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="ind2" value="أ"> منشور خماسي</label></li>
+                    <li><label><input type="radio" name="ind2" value="ب"> هرم خماسي</label></li>
+                    <li><label><input type="radio" name="ind2" value="ج"> منشور سداسي</label></li>
+                </ul>
+                <button class="btn" onclick="checkIndividualRadio(2, 'ب')">تحققي من إجابتكِ</button>
+                <div id="fb-ind-2" class="feedback"></div>
+            </div>
+
+            <div class="question-box">
+                <p><strong>التحدي الثالث:</strong> رسمت طالبة شبكة للمكعب تتكون من 6 مربعات متصلة على خط مستقيم واحد. هل تُعتبر هذه الشبكة صحيحة؟</p>
+                <ul class="options-list">
+                    <li><label><input type="radio" name="ind3" value="نعم"> نعم، لأن عدد المربعات 6.</label></li>
+                    <li><label><input type="radio" name="ind3" value="لا"> لا، لأن الأوجه ستتداخل وتترك أطرافاً مفتوحة عند الطي.</label></li>
+                </ul>
+                <button class="btn" onclick="checkIndividualRadio(3, 'لا')">تحققي من إجابتكِ</button>
+                <div id="fb-ind-3" class="feedback"></div>
+            </div>
+        </div>
+
+        <!-- محتوى المحطة 3: الاختبار الختامي -->
+        <div class="tab-content" id="tab-2">
+            <h2 style="color: var(--lilac);">📍 المحطة الثالثة: الاختبار التقييمي الختامي (10 دقائق)</h2>
+            <p>أجيبي عن جميع الأسئلة التالية بدقة لاجتياز الاختبار واكتساب النتيجة النهائية للمغامرة:</p>
+
+            <form id="quiz-form">
+                <!-- س1 -->
+                <div class="question-box">
+                    <p><strong>السؤال الأول (اختيار من متعدد):</strong> أيّ أسباب الخطأ التالية يمنع إغلاق شبكة هرم خماسي تحتوي على 4 أوجه مثلثة فقط؟</p>
+                    <ul class="options-list">
+                        <li><label><input type="radio" name="qz1" value="أ"> تداخل الأوجه الجانبية</label></li>
+                        <li><label><input type="radio" name="qz1" value="ب"> عدم تطابق القواعد</label></li>
+                        <li><label><input type="radio" name="qz1" value="ج"> نقص الأوجه الجانبية</label></li>
+                    </ul>
+                </div>
+
+                <!-- س2 -->
+                <div class="question-box">
+                    <p><strong>السؤال الثاني (صواب أم خطأ):</strong> الشبكة الصحيحة للمنشور السداسي تتكون من 6 مستطيلات متطابقة وقاعدتين سداسيتين متطابقتين.</p>
+                    <ul class="options-list">
+                        <li><label><input type="radio" name="qz2" value="صح"> عبارة صحيحة (صواب)</label></li>
+                        <li><label><input type="radio" name="qz2" value="خطأ"> عبارة خاطئة (خطأ)</label></li>
+                    </ul>
+                </div>
+
+                <!-- س3 -->
+                <div class="question-box">
+                    <p><strong>السؤال الثالث (حساب عددي):</strong> كم عدد رؤوس المكعب الناتجة عند طي شبكته المكونة من 6 مربعات متطابقة؟</p>
+                    <input type="number" id="qz3" style="width: 120px;" placeholder="أدخلي العدد">
+                </div>
+
+                <!-- س4 -->
+                <div class="question-box">
+                    <p><strong>السؤال الرابع (ربط خصائص):</strong> ما عدد أوجه المنشور السداسي الإجمالي (الأوجه الجانبية + القاعدتين)؟</p>
+                    <ul class="options-list">
+                        <li><label><input type="radio" name="qz4" value="6"> 6 أوجه</label></li>
+                        <li><label><input type="radio" name="qz4" value="8"> 8 أوجه</label></li>
+                        <li><label><input type="radio" name="qz4" value="12"> 12 وجهاً</label></li>
+                    </ul>
+                </div>
+
+                <!-- س5 -->
+                <div class="question-box">
+                    <p><strong>السؤال الخامس (تمييز الشبكة):</strong> شبكة متوازي المستطيلات تتكون من:</p>
+                    <ul class="options-list">
+                        <li><label><input type="radio" name="qz5" value="أ"> 4 مربعات ومستطيلين</label></li>
+                        <li><label><input type="radio" name="qz5" value="ب"> 6 أوجه مستطيلة (كل وجهين متقابلين متطابقان)</label></li>
+                        <li><label><input type="radio" name="qz5" value="ج"> 6 مثلثات متطابقة</label></li>
+                    </ul>
+                </div>
+
+                <!-- س6 -->
+                <div class="question-box">
+                    <p><strong>السؤال السادس (تفكير عميق ومناقشة):</strong> اشرحي بأسلوبكِ الخاص: لماذا لا تكفي معرفة عدد الأوجه فقط للحكم على صحة شبكة مجسم هندسي؟</p>
+                    <textarea id="qz6" rows="3" style="width: 100%; border-radius: 8px; padding: 0.6rem; border: 1px solid #ccc;" placeholder="اكتبي إجابتكِ الشارحة هنا لمناقشتها مع المعلمة وزميلاتكِ..."></textarea>
+                </div>
+
+                <button type="button" class="btn btn-pink" style="font-size: 1.1rem; width: 100%; padding: 0.9rem;" onclick="submitQuiz()">تسليم الاختبار واكتشاف الدرجة النهائية 🏆</button>
+            </form>
+
+            <div id="quiz-results" class="feedback" style="margin-top: 1.5rem; font-size: 1.25rem; text-align: center;"></div>
+        </div>
+
+        <!-- أزرار التحكم بالمعلمة والطباعة -->
+        <div style="margin-top: 2rem; text-align: center;" class="no-print">
+            <button class="btn btn-lilac" onclick="toggleTeacherGuide()">👁️ إظهار / إخفاء دليل المعلمة المخفي</button>
+            <button class="btn btn-yellow" onclick="window.print()">🖨️ طباعة التحضير والدليل (A4)</button>
+        </div>
+
+        <!-- دليل المعلمة المخفي -->
+        <div id="teacher-guide" class="teacher-guide">
+            <h3 style="color: var(--lilac); margin-top: 0;">📋 دليل المعلمة التنفيذي ونموذج الإجابات (منهج الرياضيات - الصف السادس العُماني)</h3>
+            <p><strong>نموذج الدرس:</strong> وفق منهجية ADDIE لتطوير الدروس التفاعلية الرقمية.</p>
+            <p><strong>زمن التقييم الختامي:</strong> 10 دقائق.</p>
+            <hr>
+            <h4>مفتاح إجابات التقويم الختامي الموضوعي:</h4>
+            <ul>
+                <li><strong>السؤال الأول:</strong> ج (نقص الأوجه الجانبية).</li>
+                <li><strong>السؤال الثاني:</strong> صح (عبارة صحيحة).</li>
+                <li><strong>السؤال الثالث:</strong> 8 رؤوس.</li>
+                <li><strong>السؤال الرابع:</strong> 8 أوجه (6 مستطيلات + قاعدتان سداسيتان).</li>
+                <li><strong>السؤال الخامس:</strong> ب (6 أوجه مستطيلة).</li>
+            </ul>
+            <h4>نموذج إجابة السؤال السادس (المناقشة والتفكير العميق):</h4>
+            <p><em>النموذج:</em> لأن موقع الأوجه وترتيب اتصالها ببعضها وبخطوط الثني يُعدّ شرطاً أساسياً. فلو كان عدد الأوجه كافياً ولكن اتصلت بطريقة خاطئة (مثل وضع جميع الأوجه في جهة واحدة)، فستتداخل الأوجه عند الطي وتترك أماكن أخرى مفتوحة، مما يمنع إغلاق المجسم.</p>
+        </div>
+    </div>
+
+    <script>
+        // إدارية التبويبات وشريط التقدم
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.tab-content');
+            const progressFill = document.getElementById('progress-fill');
+            
+            tabs.forEach((tab, i) => {
+                if(i === index) {
+                    tab.classList.add('active');
+                    contents[i].classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                    contents[i].classList.remove('active');
+                }
+            });
+
+            // تحديث مؤشر التقدم
+            const progressWidths = ['33%', '66%', '100%'];
+            progressFill.style.width = progressWidths[index];
+        }
+
+        // إظهار سبب الخطأ للشبكات
+        function toggleReason(id) {
+            const el = document.getElementById(id);
+            if(el.style.display === 'block') {
+                el.style.display = 'none';
+            } else {
+                el.style.display = 'block';
+                el.classList.add('incorrect');
+            }
+        }
+
+        // إظهار دليل المعلمة
+        function toggleTeacherGuide() {
+            const el = document.getElementById('teacher-guide');
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // التحقق من أنشطة التحدي الفردي
+        function checkIndividual(num, correctVal) {
+            const val = document.getElementById(`q-ind-${num}`).value.trim();
+            const fb = document.getElementById(`fb-ind-${num}`);
+            if(val === correctVal) {
+                fb.textContent = "أحسنتِ يا مبدعة! إجابتكِ صحيحة 🌟 (عدد أحرف المنشور السداسي = 18 حافة).";
+                fb.className = "feedback correct";
+            } else {
+                fb.textContent = "حاولي مرة أخرى يا بطلة! ركّزي في حساب حواف القاعدتين السداسيتين والأعمدة الجانبية (6 + 6 + 6).";
+                fb.className = "feedback incorrect";
+            }
+        }
+
+        function checkIndividualRadio(num, correctVal) {
+            const selected = document.querySelector(`input[name="ind${num}"]:checked`);
+            const fb = document.getElementById(`fb-ind-${num}`);
+            if(selected && selected.value === correctVal) {
+                fb.textContent = "ممتازة وإجابة دقيقة! أحسنتِ التفكير والتطبيق 👏";
+                fb.className = "feedback correct";
+            } else {
+                fb.textContent = "إجابة غير دقيقة، أعيدي القراءة والتفكير ثم حاولي مجدداً.";
+                fb.className = "feedback incorrect";
+            }
+        }
+
+        // تصحيح الاختبار الختامي
+        function submitQuiz() {
+            let score = 0;
+            const total = 5; // عدد الأسئلة ذات التصحيح الآلي
+
+            // س1
+            const q1 = document.querySelector('input[name="qz1"]:checked');
+            if(q1 && q1.value === 'ج') score++;
+
+            // س2
+            const q2 = document.querySelector('input[name="qz2"]:checked');
+            if(q2 && q2.value === 'صح') score++;
+
+            // س3
+            const q3 = document.getElementById('qz3').value.trim();
+            if(q3 === '8') score++;
+
+            // س4
+            const q4 = document.querySelector('input[name="qz4"]:checked');
+            if(q4 && q4.value === '8') score++;
+
+            // س5
+            const q5 = document.querySelector('input[name="qz5"]:checked');
+            if(q5 && q5.value === 'ب') score++;
+
+            const resDiv = document.getElementById('quiz-results');
+            resDiv.style.display = 'block';
+            resDiv.className = 'feedback correct';
+            resDiv.innerHTML = `🎉 مبارك إتمام الاختبار الختامي للمغامرة بنجاح!<br>نتيجة الأسئلة الموضوعية: <strong>${score} من ${total}</strong>.<br><small>(تم تسجيل السؤال السادس المفتوح لمناقشته جماعياً مع المعلمة!)</small>`;
+        }
+
+        // التحكم بمؤقت العد التنازلي
+        let timeLeft = 600; // 10 دقائق
+        let timerInterval = null;
+
+        function startTimer() {
+            if(timerInterval) return;
+            timerInterval = setInterval(() => {
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    alert("انتهى وقت الاختبار والتقييم المحدد!");
+                } else {
+                    timeLeft--;
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    document.getElementById('timer-display').textContent = 
+                        `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                }
+            }, 1000);
+        }
+
+        function toggleTimer() {
+            if(timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            } else {
+                startTimer();
+            }
+        }
+
+        // بدء المؤقت عند تحميل الصفحة
+        window.onload = function() {
+            startTimer();
+        };
+    </script>
+</body>
+</html>
